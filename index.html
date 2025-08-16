@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>StretchTrack</title>
+  <meta name="theme-color" content="#0ea5e9">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icons/icon-192.png">
+  <style>
+    :root{
+      --bg:#0b1020;
+      --card:#121a2e;
+      --muted:#8aa0b4;
+      --brand:#0ea5e9;
+      --ok:#22c55e;
+      --warn:#f59e0b;
+      --bad:#ef4444;
+      --white:#ecf2f8;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%;margin:0;background:linear-gradient(180deg,#0b1020,#0b1020 60%,#0a0f1c);color:var(--white);font-family:system-ui,-apple-system,Segoe UI,Roboto,Inter,Arial,sans-serif}
+    .app{max-width:960px;margin:0 auto;padding:16px 16px 80px}
+    header{display:flex;gap:12px;align-items:center;justify-content:space-between;position:sticky;top:0;background:transparent;padding:8px 0 12px;backdrop-filter:saturate(150%) blur(6px)}
+    .brand{display:flex;gap:10px;align-items:center}
+    .logo{width:36px;height:36px;border-radius:10px;background:radial-gradient(60% 60% at 30% 30%, #3cd1ff 0,#0ea5e9 40%,#0b6aa6 100%);box-shadow:0 0 0 2px #15324b inset}
+    h1{font-size:20px;margin:0;font-weight:700;letter-spacing:.3px}
+    .btn{border:0;background:var(--brand);color:#001826;padding:10px 14px;border-radius:12px;font-weight:700;cursor:pointer;box-shadow:0 8px 20px rgba(14,165,233,.25)}
+    .btn.secondary{background:#1e293b;color:var(--white);box-shadow:none;border:1px solid #2b3a52}
+    .btn.ghost{background:transparent;border:1px solid #2b3a52;color:var(--white)}
+    .grid{display:grid;gap:14px}
+    @media(min-width:760px){.grid.cols-2{grid-template-columns:1fr 1fr}}
+    .card{background:linear-gradient(180deg,#111827,#0e1726);border:1px solid #1f2a44;border-radius:16px;padding:16px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+    .card h2{margin:0 0 8px;font-size:18px}
+    .muted{color:var(--muted)}
+    .user-row{display:flex;align-items:center;gap:10px;margin:6px 0 14px}
+    .avatar{width:38px;height:38px;border-radius:50%;display:grid;place-content:center;background:#0b1530;border:1px solid #223255}
+    .chip{display:inline-flex;gap:6px;align-items:center;padding:8px 10px;border-radius:999px;border:1px solid #2b3a52}
+    .toggle{display:flex;gap:10px}
+    .tick{flex:1;display:flex;align-items:center;gap:8px;justify-content:center;padding:12px;border-radius:12px;border:1px solid #2b3a52;background:#0c1428;cursor:pointer;user-select:none;font-weight:700}
+    .tick[data-done="true"]{background:linear-gradient(180deg,#10233c,#103b2b);border-color:#214b37;color:#b1f3c9;box-shadow:inset 0 0 0 1px #255a41}
+    .tick small{font-weight:600;opacity:.85}
+    .today{display:flex;flex-direction:column;gap:16px}
+    .section-title{display:flex;align-items:center;justify-content:space-between;margin-top:4px}
+    .calendar{display:grid;grid-template-columns:repeat(10,1fr);gap:6px}
+    .dot{width:100%;aspect-ratio:1;border-radius:8px;border:1px solid #2b3a52;background:#0c1428;position:relative}
+    .dot[data-status="both"]{background:#0e2e22;border-color:#1f6f51;box-shadow:inset 0 0 0 1px #2ba67a}
+    .dot[data-status="one"]{background:#2a1f0b;border-color:#6f4e1f;box-shadow:inset 0 0 0 1px #a67a2b}
+    .dot[data-status="none"]{background:#2a0e12;border-color:#6f1f2a;box-shadow:inset 0 0 0 1px #a62b47}
+    .legend{display:flex;gap:8px;flex-wrap:wrap}
+    .legend .chip{font-size:13px}
+    .plans .plan{display:flex;gap:12px;align-items:flex-start;padding:12px;border:1px solid #23304a;border-radius:12px;margin-bottom:10px;background:#0d162a}
+    .plan svg{width:54px;height:54px;background:#0b1326;border:1px solid #1e2a45;border-radius:10px;flex:none}
+    .plan h3{margin:0 0 4px;font-size:16px}
+    .plan ul{margin:6px 0 0 18px}
+    .badge{display:inline-flex;align-items:center;gap:8px;padding:8px 10px;border-radius:999px;background:linear-gradient(180deg,#0e2e22,#0b221a);border:1px solid #1f6f51;color:#b1f3c9;font-weight:700}
+    dialog{border:1px solid #2b3a52;border-radius:16px;background:linear-gradient(180deg,#10192b,#0b1426);color:var(--white);padding:0;max-width:480px}
+    dialog::backdrop{background:rgba(0,0,0,.5)}
+    .dlg{padding:18px 16px 16px}
+    .dlg h3{margin:0 0 10px}
+    .input{display:flex;gap:8px;margin:8px 0}
+    .input input{flex:1;padding:10px 12px;border-radius:10px;border:1px solid #2b3a52;background:#0b1326;color:var(--white)}
+    .footer{position:fixed;left:0;right:0;bottom:0;padding:10px;background:linear-gradient(180deg,transparent,rgba(0,0,0,.25));display:flex;justify-content:center}
+    .export{font-size:13px}
+    a.link{color:#7dd3fc;text-decoration:none}
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="brand">
+        <div class="logo" aria-hidden="true"></div>
+        <h1>StretchTrack</h1>
+      </div>
+      <div style="display:flex;gap:8px">
+        <button class="btn secondary" id="btn-edit-users">Uživatelé</button>
+        <button class="btn ghost export" id="btn-export">Export</button>
+      </div>
+    </header>
+
+    <div class="grid cols-2">
+      <section class="card today">
+        <div class="section-title">
+          <h2>Dnešní check-in</h2>
+          <span class="chip" id="todayLabel"></span>
+        </div>
+
+        <div id="userCards"></div>
+
+        <div class="legend">
+          <span class="chip"><span style="width:10px;height:10px;border-radius:3px;background:#0e2e22;border:1px solid #1f6f51;display:inline-block"></span> obě splněno</span>
+          <span class="chip"><span style="width:10px;height:10px;border-radius:3px;background:#2a1f0b;border:1px solid #6f4e1f;display:inline-block"></span> 1/2</span>
+          <span class="chip"><span style="width:10px;height:10px;border-radius:3px;background:#2a0e12;border:1px solid #6f1f2a;display:inline-block"></span> nic</span>
+        </div>
+
+        <div>
+          <h2>Posledních 30 dní</h2>
+          <div class="calendar" id="calendar"></div>
+        </div>
+      </section>
+
+      <section class="card plans">
+        <div class="section-title">
+          <h2>Plány strečinku</h2>
+          <button class="btn secondary" id="btn-start-timer">Spustit časovač</button>
+        </div>
+
+        <div class="plan">
+          <svg viewBox="0 0 100 100" aria-hidden="true">
+            <circle cx="50" cy="25" r="10" />
+            <rect x="45" y="35" width="10" height="20" rx="5" />
+            <rect x="15" y="60" width="70" height="10" rx="5" />
+          </svg>
+          <div>
+            <h3>Ranní rychlovka (5 min)</h3>
+            <ul>
+              <li>Krk – pomalé úklony (30 s)</li>
+              <li>Kočka–kráva (30 s)</li>
+              <li>Předklon ve stoje (45 s)</li>
+              <li>Pes hlavou dolů (45 s)</li>
+            </ul>
+            <button class="btn ghost" data-plan="morning">Začít</button>
+          </div>
+        </div>
+
+        <div class="plan">
+          <svg viewBox="0 0 100 100" aria-hidden="true">
+            <circle cx="50" cy="20" r="10" />
+            <rect x="45" y="30" width="10" height="22" rx="5" />
+            <rect x="40" y="52" width="20" height="25" rx="6" />
+          </svg>
+          <div>
+            <h3>Večerní relax (10 min)</h3>
+            <ul>
+              <li>Dítě (1 min)</li>
+              <li>Sed roznožný – předklon (1 min)</li>
+              <li>Rotace páteře v lehu (1 min)</li>
+              <li>Nohy na zdi (2 min)</li>
+            </ul>
+            <button class="btn ghost" data-plan="evening">Začít</button>
+          </div>
+        </div>
+
+        <div class="plan">
+          <svg viewBox="0 0 100 100" aria-hidden="true">
+            <circle cx="50" cy="18" r="10" />
+            <rect x="45" y="28" width="10" height="18" rx="5" />
+            <rect x="30" y="48" width="40" height="10" rx="5" />
+            <rect x="20" y="60" width="60" height="10" rx="5" />
+          </svg>
+          <div>
+            <h3>Celé tělo (15–20 min)</h3>
+            <ul>
+              <li>Pes hlavou dolů (1 min)</li>
+              <li>Výpad – protažení kyčlí (2× 45 s)</li>
+              <li>Ramena u zdi (1 min)</li>
+              <li>Motýlek (1–2 min)</li>
+            </ul>
+            <button class="btn ghost" data-plan="full">Začít</button>
+          </div>
+        </div>
+      </section>
+    </div>
+    <div class="footer">
+      <small class="muted">Uloženo lokálně • <a class="link" href="https://github.com/" target="_blank" rel="noopener">open source friendly</a></small>
+    </div>
+  </div>
+
+  <dialog id="dlg-users">
+    <form method="dialog" class="dlg">
+      <h3>Nastavení uživatelů (max. 2)</h3>
+      <div class="input"><input id="u1" placeholder="Uživatel 1 (např. Jana)" maxlength="18"></div>
+      <div class="input"><input id="u2" placeholder="Uživatel 2 (volitelné)" maxlength="18"></div>
+      <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:10px">
+        <button class="btn secondary" value="cancel">Zrušit</button>
+        <button class="btn" id="saveUsers" value="ok">Uložit</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="dlg-timer">
+    <form method="dialog" class="dlg">
+      <h3 id="timerTitle">Časovač</h3>
+      <div style="font-size:48px;text-align:center;margin:10px 0" id="timerDisplay">05:00</div>
+      <div style="display:flex;gap:8px;justify-content:center">
+        <button class="btn" id="btnTimerStart">Start</button>
+        <button class="btn secondary" id="btnTimerStop">Stop</button>
+        <button class="btn ghost" value="cancel">Zavřít</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="app.js"></script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('service-worker.js');
+      });
+    }
+  </script>
+</body>
+</html>
